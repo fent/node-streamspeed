@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events';
-import { PassThrough, type Readable } from 'node:stream';
+import type { Readable } from 'node:stream';
 import { type Options, Speedometer } from './speedometer';
 
 namespace StreamSpeed {
@@ -79,16 +79,12 @@ class StreamSpeed extends EventEmitter {
     }
 
     const onUpdate = this._update.bind(this, origstream);
-    const onReadable = () => {
-      const data = stream.read();
-      if (data) {
-        reader.update(data, onUpdate);
-      }
+    const onData = (data: Buffer | string) => {
+      reader.update(data as Buffer, onUpdate);
     };
 
     const cleanup = () => {
-      origstream.unpipe(stream);
-      stream.removeListener('readable', onReadable);
+      origstream.removeListener('data', onData);
       origstream.removeListener('end', onEnd);
       origstream.removeListener('error', cleanup);
       this._streams.delete(origstream);
@@ -101,14 +97,13 @@ class StreamSpeed extends EventEmitter {
     };
 
     const reader = new Speedometer(this.options);
-    const stream = origstream.pipe(new PassThrough());
 
     this._streams.set(origstream, {
       speedo: reader,
       cleanup,
     });
 
-    stream.on('readable', onReadable);
+    origstream.on('data', onData);
     origstream.on('end', onEnd);
     origstream.on('error', cleanup);
   }

@@ -19,6 +19,7 @@ class StreamSpeed extends EventEmitter {
   static default = StreamSpeed;
 
   public options: Options;
+  private _finishedSpeedo: Speedometer;
   private _streams: Map<
     Readable,
     {
@@ -39,6 +40,7 @@ class StreamSpeed extends EventEmitter {
       },
       options,
     );
+    this._finishedSpeedo = new Speedometer(this.options);
     this._streams = new Map();
   }
 
@@ -56,6 +58,7 @@ class StreamSpeed extends EventEmitter {
       speed += m.speedo.getSpeed();
     }
 
+    speed += this._finishedSpeedo.getSpeed();
     this.emit('speed', speed);
   }
 
@@ -90,7 +93,12 @@ class StreamSpeed extends EventEmitter {
       origstream.removeListener('error', cleanup);
       this._streams.delete(origstream);
     };
-    const onEnd = setImmediate.bind(null, cleanup);
+    const onEnd = () => {
+      setImmediate(() => {
+        this._finishedSpeedo.addHistory(reader.getHistory());
+        cleanup();
+      });
+    };
 
     const reader = new Speedometer(this.options);
     const stream = origstream.pipe(new PassThrough());
@@ -121,9 +129,11 @@ class StreamSpeed extends EventEmitter {
    * Get current speed across all streams.
    */
   getSpeed() {
-    return Array.from(this._streams.values()).reduce(
-      (sum, meta) => sum + meta.speedo.getSpeed(),
-      0,
+    return (
+      Array.from(this._streams.values()).reduce(
+        (sum, meta) => sum + meta.speedo.getSpeed(),
+        0,
+      ) + this._finishedSpeedo.getSpeed()
     );
   }
 

@@ -62,6 +62,9 @@ describe('Create a group and write to it', () => {
           group.getStreamSpeed(s1);
         }, /not found/);
         assert.equal(group.getStreams().length, 1);
+        // Recently ended stream bytes remain in the sliding window until range expires.
+        assert.equal(group.getSpeed(), 500);
+        MockStream.clock.tick(1000);
         assert.equal(group.getSpeed(), 0);
         done();
       });

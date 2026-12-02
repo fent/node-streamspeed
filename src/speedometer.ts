@@ -11,6 +11,8 @@ interface HistoryItem {
 export class Speedometer {
   public options: Options;
   private history: HistoryItem[];
+  private head: number;
+  private totalBytes: number;
   private _lastSpeed: number;
   /**
    * Helps count the number of bytes per data event in streams.
@@ -18,6 +20,8 @@ export class Speedometer {
   constructor(options: Options) {
     this.options = options;
     this.history = [];
+    this.head = 0;
+    this.totalBytes = 0;
     this._lastSpeed = 0;
   }
 
@@ -31,6 +35,7 @@ export class Speedometer {
       speed: data.length,
       time: now,
     });
+    this.totalBytes += data.length;
 
     const speed = this.getSpeed();
     const change = this._lastSpeed !== speed;
@@ -46,21 +51,39 @@ export class Speedometer {
    * Gets current speed.
    */
   getSpeed() {
-    const now = Date.now();
-    if (this.history.length) {
-      // Remove old data events.
-      const index = this.history.findIndex(
-        (item) => item.time > now - this.options.range,
-      );
-      this.history = index > -1 ? this.history.slice(index) : [];
+    const cutoff = Date.now() - this.options.range;
+    while (
+      this.head < this.history.length &&
+      this.history[this.head].time <= cutoff
+    ) {
+      this.totalBytes -= this.history[this.head++].speed;
+    }
+    if (this.head > 0 && this.head * 2 >= this.history.length) {
+      this.history = this.history.slice(this.head);
+      this.head = 0;
     }
 
-    // Get total data emitted in `range` time period.
-    const totaldata = this.history.reduce((sum, point) => point.speed + sum, 0);
-    const speed = Math.round(
-      (totaldata / this.options.range) * this.options.timeUnit,
+    return Math.round(
+      (this.totalBytes / this.options.range) * this.options.timeUnit,
     );
+  }
 
-    return speed;
+  /**
+   * Returns recorded history items within the current window.
+   */
+  getHistory() {
+    return this.history.slice(this.head);
+  }
+
+  /**
+   * Appends history items from another speedometer.
+   */
+  addHistory(items: HistoryItem[]) {
+    this.history = this.history.slice(this.head).concat(items);
+    this.head = 0;
+    for (const item of items) {
+      this.totalBytes += item.speed;
+    }
+    this.history.sort((a, b) => a.time - b.time);
   }
 }

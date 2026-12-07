@@ -29,14 +29,6 @@ interface IntervalOptions {
 export default class Mock extends PassThrough {
   /**
    * Runs the function run n times every interval.
-   *
-   * @param {number} length
-   * @param {number} amount
-   * @param {number} interval
-   * @param {Object} options
-   * @param {boolean} options.end
-   * @param {boolean} options.skipTick
-   * @param {number} options.amountPerInterval
    */
   interval(
     length: number,
@@ -74,8 +66,6 @@ export default class Mock extends PassThrough {
 
   /**
    * An async function that writes arbitrary data to the stream.
-   *
-   * @param {number} length
    */
   writeSize(length: number) {
     return new Promise((resolve) => {

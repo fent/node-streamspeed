@@ -64,7 +64,9 @@ Helper method to convert `bytes` to a human readable string.
 StreamSpeed.toHuman(1500);                                  // 1.46KB
 StreamSpeed.toHuman(1024 * 1024);                           // 1MB
 StreamSpeed.toHuman(1024 * 1024 * 20.5, { timeUnit: 's' }); // 20.5MB/s
-StreamSpeed.toHuman(1024 * 1024 * 20.5, { precision: 3 });  // 20.50MB
+StreamSpeed.toHuman(1024 * 1024 * 20.5, { precision: 3 });  // 20.5MB
+StreamSpeed.toHuman(1024 * 1024 * 20.5, { fixed: 2 });      // 20.50MB
+StreamSpeed.toHuman(1024 * 1024 * 20.5, { timeUnit: 's', fixed: 2, space: true, lowercase: true }); // 20.50 mb/s
 ```
 
 ### Event: 'speed'

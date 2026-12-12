@@ -45,4 +45,38 @@ describe('StreamSpeed.toHuman()', () => {
       );
     });
   });
+
+  describe('With `fixed`', () => {
+    it('Formats speed with requested number of decimal places', () => {
+      assert.equal(
+        StreamSpeed.toHuman(0, { fixed: 2, timeUnit: 's' }),
+        '0.00B/s',
+      );
+      assert.equal(
+        StreamSpeed.toHuman(1024 * 1024 * 123.4, { fixed: 2, timeUnit: 's' }),
+        '123.40MB/s',
+      );
+      assert.equal(
+        StreamSpeed.toHuman(1024 * 1024 * 1.1234, { fixed: 3 }),
+        '1.123MB',
+      );
+      assert.equal(StreamSpeed.toHuman(1024 * 1024 * 1.6, { fixed: 0 }), '2MB');
+    });
+  });
+
+  describe('With `space` and `lowercase`', () => {
+    it('Adds space before unit and lowercases byte unit', () => {
+      assert.equal(StreamSpeed.toHuman(1024, { space: true }), '1 KB');
+      assert.equal(StreamSpeed.toHuman(1024, { lowercase: true }), '1kb');
+      assert.equal(
+        StreamSpeed.toHuman(1024 * 1024 * 20.5, {
+          timeUnit: 's',
+          fixed: 2,
+          space: true,
+          lowercase: true,
+        }),
+        '20.50 mb/s',
+      );
+    });
+  });
 });

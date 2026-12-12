@@ -11,6 +11,9 @@ namespace StreamSpeed {
   export interface ToHumanOptions {
     timeUnit?: string;
     precision?: number;
+    fixed?: number;
+    space?: boolean;
+    lowercase?: boolean;
   }
 }
 
@@ -154,11 +157,18 @@ class StreamSpeed extends EventEmitter {
       bytes > 0
         ? Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), 12)
         : 0;
-    const rate = Math.round((bytes * 100) / 1024 ** t2) / 100;
-    const prate = options.precision
-      ? rate.toPrecision(options.precision)
-      : rate;
-    return `${prate + units.charAt(t2).replace(' ', '')}B${timeUnit}`;
+    const rawRate = bytes / 1024 ** t2;
+    let prate: string | number;
+    if (options.fixed != null) {
+      prate = rawRate.toFixed(options.fixed);
+    } else {
+      const rate = Math.round(rawRate * 100) / 100;
+      prate = options.precision ? rate.toPrecision(options.precision) : rate;
+    }
+    const byteUnit = `${units.charAt(t2).replace(' ', '')}B`;
+    const unit = options.lowercase ? byteUnit.toLowerCase() : byteUnit;
+    const spacer = options.space ? ' ' : '';
+    return `${prate}${spacer}${unit}${timeUnit}`;
   }
 }
 

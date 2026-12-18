@@ -50,7 +50,7 @@ class StreamSpeed extends EventEmitter {
   /**
    * Updates the group with the latest change in speed.
    */
-  _update(origstream: Readable, speed: number) {
+  _update(origstream: Readable, speed: number, now: number) {
     for (const [stream, m] of this._streams) {
       // Skip own stream.
       if (stream === origstream) {
@@ -58,10 +58,10 @@ class StreamSpeed extends EventEmitter {
       }
 
       // Add other streams' speeds to total.
-      speed += m.speedo.getSpeed();
+      speed += m.speedo.getSpeed(now);
     }
 
-    speed += this._finishedSpeedo.getSpeed();
+    speed += this._finishedSpeedo.getSpeed(now);
     this.emit('speed', speed);
   }
 
@@ -127,12 +127,12 @@ class StreamSpeed extends EventEmitter {
    * Get current speed across all streams.
    */
   getSpeed() {
-    return (
-      Array.from(this._streams.values()).reduce(
-        (sum, meta) => sum + meta.speedo.getSpeed(),
-        0,
-      ) + this._finishedSpeedo.getSpeed()
-    );
+    const now = Date.now();
+    let total = this._finishedSpeedo.getSpeed(now);
+    for (const meta of this._streams.values()) {
+      total += meta.speedo.getSpeed(now);
+    }
+    return total;
   }
 
   /**

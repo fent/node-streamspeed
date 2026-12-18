@@ -28,30 +28,37 @@ export class Speedometer {
   /**
    * Called when new data arrives.
    */
-  update(data: Buffer, callback: (speed: number) => void) {
+  update(data: Buffer, callback: (speed: number, now: number) => void) {
     const now = Date.now();
-
-    this.history.push({
-      speed: data.length,
-      time: now,
-    });
+    const last =
+      this.history.length > this.head
+        ? this.history[this.history.length - 1]
+        : null;
+    if (last && last.time === now) {
+      last.speed += data.length;
+    } else {
+      this.history.push({
+        speed: data.length,
+        time: now,
+      });
+    }
     this.totalBytes += data.length;
 
-    const speed = this.getSpeed();
+    const speed = this.getSpeed(now);
     const change = this._lastSpeed !== speed;
     this._lastSpeed = speed;
 
     // Only emit event if there is a change in speed.
     if (change) {
-      callback(speed);
+      callback(speed, now);
     }
   }
 
   /**
    * Gets current speed.
    */
-  getSpeed() {
-    const cutoff = Date.now() - this.options.range;
+  getSpeed(now = Date.now()) {
+    const cutoff = now - this.options.range;
     while (
       this.head < this.history.length &&
       this.history[this.head].time <= cutoff

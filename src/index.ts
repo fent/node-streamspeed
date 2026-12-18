@@ -2,6 +2,25 @@ import { EventEmitter } from 'node:events';
 import type { Readable } from 'node:stream';
 import { type Options, Speedometer } from './speedometer';
 
+const LN1024 = Math.log(1024);
+const UNITS = [
+  'B',
+  'KB',
+  'MB',
+  'GB',
+  'TB',
+  'PB',
+  'EB',
+  'ZB',
+  'YB',
+  'XB',
+  'WB',
+  'VB',
+  'UB',
+];
+const UNITS_LOWER = UNITS.map((u) => u.toLowerCase());
+const POWERS = UNITS.map((_, i) => 1024 ** i);
+
 namespace StreamSpeed {
   export interface Options {
     timeUnit?: number;
@@ -151,13 +170,10 @@ class StreamSpeed extends EventEmitter {
    * Thank you Amir from StackOverflow.
    */
   static toHuman(bytes: number, options: StreamSpeed.ToHumanOptions = {}) {
-    const units = ' KMGTPEZYXWVU';
     const timeUnit = options.timeUnit ? `/${options.timeUnit}` : '';
     const t2 =
-      bytes > 0
-        ? Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), 12)
-        : 0;
-    const rawRate = bytes / 1024 ** t2;
+      bytes > 0 ? Math.min(Math.floor(Math.log(bytes) / LN1024), 12) : 0;
+    const rawRate = bytes / POWERS[t2];
     let prate: string | number;
     if (options.fixed != null) {
       prate = rawRate.toFixed(options.fixed);
@@ -165,8 +181,7 @@ class StreamSpeed extends EventEmitter {
       const rate = Math.round(rawRate * 100) / 100;
       prate = options.precision ? rate.toPrecision(options.precision) : rate;
     }
-    const byteUnit = `${units.charAt(t2).replace(' ', '')}B`;
-    const unit = options.lowercase ? byteUnit.toLowerCase() : byteUnit;
+    const unit = options.lowercase ? UNITS_LOWER[t2] : UNITS[t2];
     const spacer = options.space ? ' ' : '';
     return `${prate}${spacer}${unit}${timeUnit}`;
   }

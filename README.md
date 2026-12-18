@@ -5,6 +5,7 @@ A simple way to keep track of the speed of your readable streams.
 [![npm](https://img.shields.io/npm/v/streamspeed)](https://www.npmjs.com/package/streamspeed)
 [![Node.js CI](https://github.com/fent/node-streamspeed/actions/workflows/nodejs.yml/badge.svg)](https://github.com/fent/node-streamspeed/actions/workflows/nodejs.yml)
 [![codecov](https://codecov.io/gh/fent/node-streamspeed/branch/master/graph/badge.svg)](https://codecov.io/gh/fent/node-streamspeed)
+[![CodSpeed Badge](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://codspeed.io/fent/node-streamspeed)
 
 # Usage
 

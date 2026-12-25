@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 import { PassThrough } from 'node:stream';
 import sinon from 'sinon';
 import StreamSpeed from '../src';
